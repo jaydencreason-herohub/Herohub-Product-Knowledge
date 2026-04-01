@@ -1,0 +1,191 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+#quiz-wrap{padding:1.5rem 0}
+.hh-header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.hh-logo{width:36px;height:36px;border-radius:8px;background:#0097A7;display:flex;align-items:center;justify-content:center}
+.hh-logo span{color:#fff;font-weight:500;font-size:13px}
+.hh-title{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.hh-subtitle{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+.progress-bar-wrap{background:var(--color-background-secondary);border-radius:99px;height:6px;margin-bottom:1.5rem;overflow:hidden}
+.progress-bar-fill{height:6px;border-radius:99px;background:#0097A7;transition:width 0.3s}
+.section-badge{display:inline-block;font-size:11px;font-weight:500;background:#E0F7FA;color:#006064;padding:3px 10px;border-radius:99px;margin-bottom:10px;letter-spacing:0.3px}
+.q-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem 1.5rem;margin-bottom:1rem}
+.q-meta{font-size:12px;color:var(--color-text-secondary);margin-bottom:8px}
+.q-text{font-size:15px;font-weight:500;color:var(--color-text-primary);line-height:1.55;margin-bottom:1.25rem}
+.options{display:flex;flex-direction:column;gap:8px}
+.option-btn{text-align:left;padding:10px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:14px;cursor:pointer;transition:background 0.15s,border-color 0.15s;line-height:1.45}
+.option-btn:hover:not(:disabled){background:var(--color-background-secondary);border-color:var(--color-border-primary)}
+.option-btn.correct{background:#E0F7FA;border-color:#0097A7;color:#004D57}
+.option-btn.wrong{background:#FCEBEB;border-color:#E24B4A;color:#501313}
+.option-btn.reveal{background:#EAF3DE;border-color:#639922;color:#173404}
+.feedback{font-size:13px;margin-top:10px;padding:8px 12px;border-radius:var(--border-radius-md);line-height:1.5}
+.feedback.correct{background:#E0F7FA;color:#004D57}
+.feedback.wrong{background:#FCEBEB;color:#501313}
+.nav-row{display:flex;align-items:center;justify-content:space-between;margin-top:1rem}
+.score-pill{font-size:13px;color:var(--color-text-secondary)}
+.next-btn{padding:8px 20px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:14px;cursor:pointer;font-weight:500}
+.next-btn:hover{background:var(--color-background-secondary)}
+.next-btn.primary{background:#0097A7;border-color:#0097A7;color:#fff}
+.next-btn.primary:hover{background:#007A8A}
+.results-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:2rem;text-align:center}
+.results-score{font-size:48px;font-weight:500;color:#0097A7;line-height:1}
+.results-label{font-size:14px;color:var(--color-text-secondary);margin-top:6px;margin-bottom:1.5rem}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.75rem;text-align:center}
+.stat-num{font-size:22px;font-weight:500}
+.stat-lbl{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.stat-correct .stat-num{color:#0097A7}
+.stat-wrong .stat-num{color:#E24B4A}
+.stat-pct .stat-num{color:var(--color-text-primary)}
+.section-scores{text-align:left;margin-bottom:1.5rem}
+.section-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.section-name{font-size:13px;color:var(--color-text-primary);min-width:130px}
+.section-bar-wrap{flex:1;background:var(--color-background-secondary);border-radius:99px;height:8px;overflow:hidden}
+.section-bar-fill{height:8px;border-radius:99px;background:#0097A7}
+.section-pct{font-size:12px;color:var(--color-text-secondary);min-width:34px;text-align:right}
+</style>
+
+<div id="quiz-wrap">
+  <div class="hh-header">
+    <div class="hh-logo"><span>HH</span></div>
+    <div>
+      <div class="hh-title">Herohub Product Knowledge Exam</div>
+      <div class="hh-subtitle">Sales training certification — 42 questions across 7 products</div>
+    </div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog" style="width:0%"></div></div>
+  <div id="quiz-body"></div>
+</div>
+
+<script>
+const Q = [
+  {s:"HerohubIQ",q:"What is the primary purpose of HerohubIQ?",o:["To generate monthly financial reports for dealer principals","To deliver daily, scenario-based sales coaching through realistic AI customer conversations","To schedule service appointments for dealership customers","To manage inventory and unit ordering for powersports dealers"],a:1,f:"HerohubIQ is Herohub's AI-powered simulation platform — it acts as a virtual sales manager delivering daily scenario-based coaching at scale."},
+  {s:"HerohubIQ",q:"Which three coaching pathways are available in HerohubIQ?",o:["Finance & Insurance, Digital Marketing, and Service","Major Units/Sales, Service, and Parts & Accessories","Accounting, HR, and Customer Experience","New Inventory, Used Inventory, and Trade-Ins"],a:1,f:"HerohubIQ covers the three main revenue-driving departments: Major Units (close rates), Service (hours per RO), and Parts & Accessories (lines per transaction)."},
+  {s:"HerohubIQ",q:"What measurable outcome is targeted by the HerohubIQ Service Pathway?",o:["Increase units sold per month","Increase average hours per RO through better communication and upsell skills","Improve F&I penetration rates","Reduce advertising spend"],a:1,f:"The Service Pathway is specifically designed to increase hours per RO — the key service profitability metric."},
+  {s:"HerohubIQ",q:"Which HerohubIQ tier includes daily roleplays Tuesday through Friday with increasing difficulty?",o:["HerohubIQ Train","HerohubIQ Team","HerohubIQ Pro","HerohubIQ Peak"],a:2,f:"HerohubIQ Pro is the original and most comprehensive tier — it includes weekly scenarios plus daily roleplays Tue–Fri with escalating difficulty."},
+  {s:"HerohubIQ",q:"A General Manager tells you: 'We already do our own sales training, we don't need another tool.' What is the most appropriate response?",o:["Agree and offer a discount on a different product","HerohubIQ isn't designed to replace your training — it's designed to make it stick. Most training happens once; HerohubIQ gives your team daily reps so the skills become habits.","Tell them HerohubIQ replaces all other training programs","Explain that their current training is probably ineffective"],a:1,f:"The correct approach validates their investment while positioning HerohubIQ as the practice layer that makes existing training durable — not a replacement."},
+  {s:"HerohubIQ",q:"HerohubIQ Train is priced at which of the following?",o:["$49.50/seat/month","$34.50/seat/month","$29.99/seat/month","$39.50/seat/month"],a:2,f:"HerohubIQ Train is the entry-level simulation tier at $29.99/seat/month, with a $575 rooftop onboarding fee."},
+  {s:"HerohubIQ",q:"What does the HerohubIQ Team tier add over the Train tier?",o:["F&I pathway access only","Daily roleplays and advanced scenarios","Manager Seats and a Dynamic Scorecard with course recommendations","A dedicated account manager and custom scenarios"],a:2,f:"HerohubIQ Team adds Manager Seats, a Dynamic Scorecard, and Level Up course recommendations on top of the Train tier features."},
+
+  {s:"Bootcamps",q:"What is the core insight behind Herohub Bootcamps?",o:["Most dealerships have the wrong people and need to hire better","Most dealerships have the wrong systems — Bootcamps fix processes, training habits, and leadership behaviors","Bootcamps are designed to replace the role of department managers","Bootcamps are primarily for frontline sales staff, not managers"],a:1,f:"The Bootcamp philosophy is that most dealerships don't have the wrong people — they have the wrong systems. Bootcamps fix those systems."},
+  {s:"Bootcamps",q:"Which Bootcamp certification is led by Angela Hieronimus?",o:["Parts Management","Service Operations","Sales & Digital Marketing","Finance & Insurance"],a:3,f:"Angela Hieronimus (CEO, Live Oak Dealer Service) leads the Finance & Insurance Certification, covering F&I process, menu presentation, compliance, and deal flow."},
+  {s:"Bootcamps",q:"How many live sessions are included in each paid Bootcamp certification?",o:["6 sessions of 60 minutes","12 sessions of 45 minutes","8 sessions of 90 minutes","10 sessions of 30 minutes"],a:1,f:"Each paid Bootcamp includes 12 live 45-minute sessions with action assignments focused on execution."},
+  {s:"Bootcamps",q:"A General Manager says: 'We've sent people to training before and nothing changed.' What is the most appropriate response?",o:["Apologize and offer a lower price","Most training fails because it's a one-time event with no accountability. Bootcamps include assignments, certification, and a curriculum built around execution — managers leave with a 12-month roadmap, not just notes.","Suggest they try the free Mini Bootcamp only","Tell them they likely sent the wrong people to training"],a:1,f:"This objection is best handled by diagnosing why past training failed (one-time, no accountability) and contrasting that with Bootcamps' execution-focused, certification-driven approach."},
+  {s:"Bootcamps",q:"What is the pricing for the first participant in a paid Bootcamp certification?",o:["$1,975","$3,475","$2,475","$1,500"],a:2,f:"The first participant is $2,475, which includes full certification and all 12 live sessions. Additional seats on the same rooftop are $500 each."},
+  {s:"Bootcamps",q:"Which of the following is included at no charge in a paid Bootcamp enrollment?",o:["Up to 2 audit-only seats on the same rooftop","A free HerohubIQ Pro seat for 3 months","A complimentary 1-day on-site coaching visit","Access to the full Herohub20 reporting package"],a:0,f:"Up to 2 audit-only seats per rooftop are included at no charge — they can observe without completing assignments."},
+
+  {s:"20 Groups",q:"What format do Herohub's DealerHero 20 Group sessions follow?",o:["Full-day in-person hotel meetings three times per year","90-minute virtual sessions monthly, focused on one profit center","Two-hour weekly video calls with the whole management team","Bi-annual in-person events with composite report presentations"],a:1,f:"DealerHero 20 Groups meet monthly for 90-minute virtual sessions, each focused on a single profit center — delivering action without the time drain of traditional formats."},
+  {s:"20 Groups",q:"What is a key differentiator of Herohub 20 Groups versus traditional 20 Group programs?",o:["They include composite reports with full industry benchmarking data","They focus on one profit center per session with a short list of KPIs that actually drive profit — no bloated composites","They require dealers to travel to in-person meetings four times per year","They are exclusively for multi-rooftop dealership groups"],a:1,f:"Herohub 20 Groups skip bloated composite reports and vanity metrics. Each session zeroes in on one profit center and produces real action items."},
+  {s:"20 Groups",q:"How many BRP certification points does a DealerHero 20 Groups membership earn?",o:["100 points","25 points","50 points","75 points"],a:2,f:"DealerHero 20 Groups earns 50 BRP certification points — compared to 100 points for Herohub20."},
+  {s:"20 Groups",q:"A General Manager says: 'I don't have time for monthly meetings.' What is the most appropriate response?",o:["Suggest they try Herohub20 instead since it meets less frequently","That's exactly the point — 90 minutes, once a month, virtual, focused. Most dealers tell us it's the best ROI on their calendar because they walk out with 2–3 specific action items.","Offer to reduce meeting frequency to quarterly","Agree and suggest they start with a bootcamp instead"],a:1,f:"The time objection is countered by emphasizing how short, virtual, and action-focused the format is — 90 minutes monthly is a minimal investment for consistent accountability."},
+  {s:"20 Groups",q:"What is the annual price for a single rooftop in DealerHero 20 Groups (with free onboarding)?",o:["$2,975","$4,975","$1,995","$3,975"],a:3,f:"Single rooftop annual membership is $3,975 with free onboarding (promo through 3/31/26). Monthly pay is $499/month + $575 onboarding."},
+  {s:"20 Groups",q:"What loyalty bonus can DealerHero 20 Group members earn each month?",o:["A free additional rooftop seat","$100/month credit toward any Herohub products when they attend and submit KPIs on time","A free Bootcamp audit seat for the following quarter","$50 discount off their next quarterly invoice"],a:1,f:"Members earn $100/month in participation credits — applied toward any Herohub product — for 100% meeting attendance and on-time KPI submissions."},
+
+  {s:"Herohub20",q:"How does Herohub20 differ from the DealerHero 20 Groups product?",o:["It is exclusively virtual and cheaper than 20 Groups","It adds in-person destination meetings, the Herohub Operating System, and a monthly reporting package — at about half the cost of traditional 20 Groups","It is designed only for multi-rooftop dealer groups with 5+ locations","It focuses exclusively on fixed operations rather than the whole dealership"],a:1,f:"Herohub20 is the premium in-person evolution: it combines dynamic in-person sessions with virtual meetings, adds the full HHOS reporting package, and still costs roughly half of what traditional 20 Groups charge."},
+  {s:"Herohub20",q:"What are the three focus areas for Herohub20's in-person meetings?",o:["Marketing, HR, and Finance","Variable Operations / Fixed Operations / CapEx + OpEx","Sales, Service, and Parts only","KPI review, strategic planning, and team building"],a:1,f:"The three in-person meetings focus on Variable Ops (New/Used Sales, F&I), Fixed Ops (Parts and Service), and CapEx + OpEx (Capital and Operating Expenses)."},
+  {s:"Herohub20",q:"A General Manager says: 'We've been in a 20 Group before and didn't get much out of it.' What is the most appropriate response?",o:["Agree and suggest they skip the 20 Group model entirely","We hear that a lot — it's why we built this differently. No bloated composite reports, no day-long meetings. We focus on execution and one profit center at a time. Past experience with 20 Groups is usually our best sales tool.","Explain that their previous group was run by incompetent moderators","Suggest they try DealerHero 20 Groups as a lower-tier entry point before committing to Herohub20"],a:1,f:"Past negative 20 Group experience is actually a selling opportunity — it lets you contrast Herohub20's action-first, lean format against the traditional bloated approach."},
+  {s:"Herohub20",q:"Jared Burt is the Founder and CEO of Herohub. Which of the following best describes his background?",o:["A former automotive OEM executive with 20 years in brand management","A 30-year powersports veteran who owned and operated Rexburg Motorsports for 16 years and acquired 4 dealerships","A BYU finance professor who specializes in small business turnarounds","A former Polaris national accounts manager with a background in dealer training"],a:1,f:"Jared is a genuine powersports operator — 30 years in the industry, 16 years as dealer owner/operator at Rexburg Motorsports, 4 dealerships acquired, MBA from BYU. His operator credibility is the key differentiator for Herohub20."},
+  {s:"Herohub20",q:"What is the standard annual price for a primary rooftop in Herohub20?",o:["$9,775 + $1,000 onboarding","$14,925 + $1,575 onboarding","$10,925 + $1,000 onboarding","$12,500 + $1,000 onboarding"],a:1,f:"Standard annual rate is $14,925 + $1,575 onboarding. Promo pricing is available through 3/31/26 for new dealers ($8,775 + $1,000 onboarding)."},
+  {s:"Herohub20",q:"How many BRP Operational Excellence points does Herohub20 earn, and under which category?",o:["50 points under Sales Performance","100 points under Business Optimization / Operations Excellence","75 points under Fixed Operations","100 points under Digital Transformation"],a:1,f:"Herohub20 earns 100 BRP points under Business Optimization/Operations Excellence — double the 50 points earned by DealerHero 20 Groups."},
+  {s:"Herohub20",q:"In the Herohub20 Power Groups model for multi-store dealers, what happens at the GM-level alignment sessions?",o:["Each GM presents independently to their own peer group","All GMs meet 3x per year in a dedicated GM-only session focusing on WIGs, store progress, and cross-store alignment","GMs receive a monthly virtual coaching call with Jared Burt directly","Each GM's performance is ranked and shared with the ownership group"],a:1,f:"In the Power Groups model, all GMs from the dealer group convene 3x/year in a dedicated session focused on WIGs, store progress, Operating System insights, and cross-store execution."},
+  {s:"Herohub20",q:"Referral credits for Herohub20 members can reduce the annual membership cost to as low as what amount?",o:["$5,000","$2,500","$0","$7,500"],a:2,f:"Active members who refer other dealers and achieve 100% attendance/submissions can earn enough in participation and referral credits to bring their effective cost to $0."},
+
+  {s:"HerohubU",q:"HerohubU is best described as which of the following?",o:["A passive video library of powersports sales techniques","A structured, action-oriented monthly eLearning platform with AI roleplay simulations and implementation assignments","A one-time certification program for service technicians","A digital marketing platform for powersports dealers"],a:1,f:"HerohubU is not passive video training. It is a structured, action-oriented system with 12 monthly courses, AI roleplay simulations, and real-world application assignments."},
+  {s:"HerohubU",q:"What are the four steps in the HerohubU learning cycle?",o:["Watch, Discuss, Test, Certify","Learn, Apply, Implement, Improve","Read, Review, Practice, Repeat","Onboard, Train, Assess, Graduate"],a:1,f:"HerohubU follows a Learn → Apply → Implement → Improve cycle each month — progressing from video lessons through AI roleplay, application assignments, and performance measurement."},
+  {s:"HerohubU",q:"Who is HerohubU primarily designed for?",o:["Frontline sales staff only","Service technicians seeking technical certifications","Department managers who need to lead, coach, and improve team performance","Dealer Principals who want financial reporting dashboards"],a:2,f:"HerohubU is built primarily for managers — to develop stronger dealership leadership and build more organized, high-performing teams across every department."},
+  {s:"HerohubU",q:"A General Manager asks: 'How is HerohubU different from regular online training we can find anywhere?' What is the most appropriate response?",o:["It's cheaper and covers more topics","HerohubU is not passive watching — it combines AI roleplay simulations, application assignments, and AI implementation tools that embed learning into your team's daily workflow. The goal is performance improvement, not just education.","It has better production quality and longer videos","It's the only online training built specifically for BRP dealers"],a:1,f:"The key differentiator is that HerohubU drives behavioral change through practice and implementation — not just information delivery."},
+  {s:"HerohubU",q:"What is the per-seat monthly price for HerohubU?",o:["$29.99","$34.50","$49.50","$39.50"],a:3,f:"HerohubU is $39.50/seat/month with a $575 one-time rooftop onboarding fee."},
+  {s:"HerohubU",q:"In which premium bundle is HerohubU included at no additional per-seat charge (up to 20 seats)?",o:["DealerHero 20 Groups Annual","HerohubIQ Pro","Herohub20 Peak","Herohub Lead On-Site"],a:2,f:"HerohubU is bundled into Herohub20 Peak alongside HerohubIQ Team simulation training and the full Herohub20 membership — up to 20 seats per rooftop."},
+
+  {s:"HHOS",q:"What is the Herohub Operating System (HHOS)?",o:["A DMS replacement that generates financial statements for powersports dealers","A structured, repeatable system connecting data, leadership behavior, peer learning, and disciplined execution — month after month","A compliance and audit program for BRP and Polaris certified dealers","A CRM tool for managing customer leads and follow-up workflows"],a:1,f:"HHOS is not a DMS, a report, or a benchmarking tool in isolation. It is the system that connects data, leadership behavior, peer learning, and disciplined execution into a single operating rhythm."},
+  {s:"HHOS",q:"Which of the following is HHOS specifically designed to isolate and analyze?",o:["All revenue lines across every product a dealership carries","Only the powersports business — excluding non-powersports lines like boats, tractors, or lawn & garden","The dealership's digital marketing performance only","Year-over-year unit sales trends across all franchises"],a:1,f:"HHOS operates on a powersports-only, normalized view of each location. Many dealers carry multiple business lines — HHOS isolates the true powersports economics so comparisons are accurate."},
+  {s:"HHOS",q:"How is the HHOS year structured in terms of meeting cadence?",o:["12 monthly in-person meetings with quarterly virtual check-ins","Four quarters with one virtual meeting per quarter","Three trimesters, each with one in-person meeting, pre/post virtual sessions, and performance checkpoints","Two semesters with two in-person and two virtual meetings each"],a:2,f:"The year is divided into three trimesters. Each trimester includes one in-person peer meeting, pre- and post-meeting virtual sessions, and targeted performance checkpoints."},
+  {s:"HHOS",q:"A General Manager asks: 'Will HHOS replace our DMS or accounting system?' What is the most appropriate response?",o:["Yes, HHOS is designed to eventually replace your DMS once fully integrated","No — HHOS is not a DMS and does not replace financial statements produced by your DMS or CPA. It is the system that transforms your existing data into leadership decisions and execution.","It depends on which DMS you use — some integrations allow full replacement","HHOS replaces your composite reports but works alongside your DMS"],a:1,f:"This is a critical HHOS clarification — it is not a DMS replacement. It sits between the raw DMS data and leadership decisions, transforming numbers into narrative and action."},
+  {s:"HHOS",q:"What are the four core design principles of the HHOS monthly reporting package?",o:["Speed, accuracy, confidentiality, and compliance","Remarkable Only, Decisions Over Data, Narrative Consistency, and Safe Aspirational Benchmarking","Completeness, consistency, clarity, and compliance","Monthly, quarterly, annual, and strategic review cycles"],a:1,f:"The four principles are: Remarkable Only (no fluff), Decisions Over Data (every slide implies protect/fix/test), Narrative Consistency (same story arc per department), and Safe Aspirational Benchmarking (no rankings, no shaming)."},
+  {s:"HHOS",q:"What is the Herohub20 Executive & Management Reporting Package primarily designed to help dealers do?",o:["File their annual tax returns and financial statements","Track marketing performance and advertising ROI","Make better resource allocation decisions in pursuit of their Wildly Important Goals (WIGs)","Monitor employee attendance and performance reviews"],a:2,f:"The reporting package is a monthly operating narrative — not a static report. Its sole purpose is to help dealer principals, investors, and GMs make better resource allocation decisions in pursuit of their WIGs."},
+  {s:"HHOS",q:"What happens at the end of every HHOS meeting, and why?",o:["Each member submits their KPIs for the following month","The group votes on which dealer had the best performance","At least one celebration — because celebrating financial wins and achieved commitments reinforces leadership discipline and follow-through","The coach distributes a competitive ranking of all group members"],a:2,f:"Celebrations are a required feature of HHOS — not optional. Every meeting ends with at least one celebration to reinforce discipline, effort, and follow-through rather than just outcomes."},
+  {s:"HHOS",q:"Which of the following best describes the role of the Herohub Coach in an HHOS peer group?",o:["A consultant who dictates strategy and provides a prescriptive playbook to each dealer","An expert powersports operator who facilitates discussion, translates data into insight, guides problem-solving, and removes execution blockers — without replacing internal leadership","A sales representative whose job is to upsell additional Herohub products during meetings","A financial analyst who audits dealer records and produces monthly compliance reports"],a:1,f:"The coach is a real operator — not a consultant or theorist. They facilitate, translate, and guide — but they do not dictate strategy or replace internal leadership."}
+];
+
+let cur=0,score=0,answered=false;
+const sectionScores={};
+Q.forEach(q=>{if(!sectionScores[q.s])sectionScores[q.s]={c:0,t:0};sectionScores[q.s].t++});
+
+function render(){
+  const qb=document.getElementById('quiz-body');
+  if(cur>=Q.length){showResults(qb);return;}
+  const q=Q[cur];
+  document.getElementById('prog').style.width=((cur/Q.length)*100)+'%';
+  answered=false;
+  qb.innerHTML=`
+    <div class="q-card">
+      <span class="section-badge">${q.s}</span>
+      <div class="q-meta">Question ${cur+1} of ${Q.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options" id="opts">
+        ${q.o.map((o,i)=>`<button class="option-btn" onclick="choose(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}
+      </div>
+      <div id="fb"></div>
+    </div>
+    <div class="nav-row">
+      <div class="score-pill">Score: ${score} / ${cur}</div>
+      <button class="next-btn primary" id="nxt" style="display:none" onclick="next()">Next question →</button>
+    </div>`;
+}
+
+function choose(i){
+  if(answered)return;
+  answered=true;
+  const q=Q[cur];
+  const btns=document.querySelectorAll('.option-btn');
+  btns.forEach(b=>b.disabled=true);
+  if(i===q.a){
+    btns[i].classList.add('correct');
+    score++;
+    sectionScores[q.s].c++;
+    document.getElementById('fb').innerHTML=`<div class="feedback correct">Correct! ${q.f}</div>`;
+  } else {
+    btns[i].classList.add('wrong');
+    btns[q.a].classList.add('reveal');
+    document.getElementById('fb').innerHTML=`<div class="feedback wrong">Not quite. ${q.f}</div>`;
+  }
+  document.getElementById('nxt').style.display='inline-block';
+}
+
+function next(){cur++;render();}
+
+function showResults(qb){
+  document.getElementById('prog').style.width='100%';
+  const pct=Math.round((score/Q.length)*100);
+  const sRows=Object.entries(sectionScores).map(([name,v])=>{
+    const p=Math.round((v.c/v.t)*100);
+    return `<div class="section-row">
+      <div class="section-name">${name}</div>
+      <div class="section-bar-wrap"><div class="section-bar-fill" style="width:${p}%"></div></div>
+      <div class="section-pct">${v.c}/${v.t}</div>
+    </div>`;
+  }).join('');
+  let badge='',bcolor='#0097A7';
+  if(pct>=90){badge='Outstanding — certified ready!';bcolor='#0097A7';}
+  else if(pct>=75){badge='Strong — review missed areas';}
+  else if(pct>=60){badge='Getting there — more study needed';}
+  else{badge='Revisit the knowledge guide before selling';}
+  qb.innerHTML=`
+    <div class="results-card">
+      <div class="results-score">${pct}%</div>
+      <div class="results-label">${badge}</div>
+      <div class="stats-row">
+        <div class="stat-card stat-correct"><div class="stat-num">${score}</div><div class="stat-lbl">Correct</div></div>
+        <div class="stat-card stat-wrong"><div class="stat-num">${Q.length-score}</div><div class="stat-lbl">Incorrect</div></div>
+        <div class="stat-card stat-pct"><div class="stat-num">${Q.length}</div><div class="stat-lbl">Total</div></div>
+      </div>
+      <div class="section-scores">${sRows}</div>
+      <button class="next-btn primary" onclick="restart()">Try again</button>
+    </div>`;
+}
+
+function restart(){cur=0;score=0;Object.keys(sectionScores).forEach(k=>{sectionScores[k].c=0});render();}
+render();
+</script>
